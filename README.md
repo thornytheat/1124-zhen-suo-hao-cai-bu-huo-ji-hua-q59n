@@ -8,7 +8,7 @@
 docker compose up --build -d
 ```
 
-打开 `http://127.0.0.1:18203/` 查看耗材补货单。左侧六个入口可展开运行证据。调整「补货箱额（箱）」，点击「重算补货」比较处置结果。结束后执行 `docker compose down --remove-orphans`。
+打开 `http://127.0.0.1:18203/` 查看耗材补货单。左侧七个入口可展开运行证据。调整「补货箱额（箱）」，点击「重算补货」比较处置结果。结束后执行 `docker compose down --remove-orphans`。
 
 ## 独立业务模块
 
@@ -16,6 +16,7 @@ docker compose up --build -d
 - 可售修复 `outage_today`
 - 用量建模 `demand_smoothing`
 - 残差区间 `reorder_bands`
+- 库间调拨 `transfer_rebalance`
 - 整箱分配 `carton_budget`
 - 消耗复盘 `consumption_review`
 
@@ -23,7 +24,7 @@ docker compose up --build -d
 
 - `GET /api/overview` 返回默认运行及其指纹。
 - `POST /api/scenario` 接收 `{"capacity": 3}`。入口接受 1–100 的整数，应用样例时使用该业务额度。
-- `GET /api/stages/consumption_review` 查看该环节的独立证据，支持 `?capacity=3`。
+- `GET /api/stages/consumption_review` 查看该环节的独立证据，支持 `?capacity=3`。库间调拨与剩余采购合在一张补货单上，调拨行以「方式」列区分。
 
 ```sh
 docker compose exec -T app python -m clinicstock.delivery evaluate --capacity 3

@@ -16,7 +16,7 @@ def completed_case(capacity):
 @pytest.mark.parametrize('capacity', [1,9,48,100])
 def test_stock_and_order_ledgers_conserve_cents_and_fulfillment(capacity):
     plan=completed_case(capacity)
-    stage=plan['stages'][4]['records']
+    stage=plan['stages'][5]['records']
     root=read_warehouse()
     portfolio=plan['reconciliation']['purchase_comparison']
     receipts=plan['reconciliation']['receipt_balance']
@@ -49,7 +49,7 @@ def test_forecasts_and_reorder_buffers_align_with_only_closed_clinic_sessions():
     by_item={(row['store'],row['sku']):row for row in batch['stages'][2]['records']}
     intervals={(row['store'],row['sku']):row for row in batch['stages'][3]['records']}
     sessions=Counter((row['store'],row['sku']) for row in batch['stages'][1]['records'] if row['eligible'])
-    for stage in batch['stages'][4]['records']:
+    for stage in batch['stages'][5]['records']:
         location=stage['store'],stage['sku']
         model=by_item[location]
         interval=intervals.get(location,{})
@@ -74,7 +74,7 @@ def test_independent_inventory_runs_share_data_but_never_reuse_budget_allocation
     high=completed_case(100)
     assert low['metrics']['建议整箱']<high['metrics']['建议整箱']
     assert low['metrics']['建议金额']<high['metrics']['建议金额']
-    assert [item['records'] for item in low['stages'][:4]]==[item['records'] for item in high['stages'][:4]]
+    assert [item['records'] for item in low['stages'][:5]]==[item['records'] for item in high['stages'][:5]]
     unchanged=['receipt_balance','exposure_sensitivity','observed_weekly_holdout']
     assert all(low['reconciliation'][key]==high['reconciliation'][key] for key in unchanged)
     assert low['reconciliation']['purchase_comparison']['weighted_coverage']<=high['reconciliation']['purchase_comparison']['weighted_coverage']
@@ -82,7 +82,7 @@ def test_independent_inventory_runs_share_data_but_never_reuse_budget_allocation
 
 def test_per_sku_error_chart_has_no_data_from_unsettled_synthetic_baseline():
     batch=completed_case(48)
-    report=batch['stages'][5]['records']
+    report=batch['stages'][6]['records']
     products={row['label']:row for row in report if row['scope']=='SKU' and row['model_mae'] is not None}
     outline={row['label']:row['value'] for row in batch['series']}
     assert set(outline)==set(products)
@@ -112,7 +112,7 @@ def test_adjustments_do_not_treat_clinic_closure_and_zero_demand_as_one_status()
 
 def test_cash_constrained_request_lines_keep_a_positive_physically_fillable_gap():
     plan=completed_case(1)
-    capped=[item for item in plan['stages'][4]['records'] if item['reason']=='BUDGET_LIMIT']
+    capped=[item for item in plan['stages'][5]['records'] if item['reason']=='BUDGET_LIMIT']
     assert capped
     for line in capped:
         assert line['validated']

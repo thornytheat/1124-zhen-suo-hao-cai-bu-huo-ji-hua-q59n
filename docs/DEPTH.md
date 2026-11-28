@@ -12,6 +12,7 @@
 | M4 | 残差区间 | ValidationDemand处理证据 | `src/clinicstock/reorder_bands/contracts.py` `src/clinicstock/reorder_bands/algorithm.py` `src/clinicstock/reorder_bands/service.py` | `tests/test_reorder_bands.py` |
 | M5 | 整箱分配 | PurchaseRequest处理证据 | `src/clinicstock/carton_budget/contracts.py` `src/clinicstock/carton_budget/algorithm.py` `src/clinicstock/carton_budget/service.py` `src/clinicstock/carton_budget/purchase_portfolio.py` | `tests/test_carton_budget.py` `tests/test_purchase_portfolio.py` |
 | M6 | 消耗复盘 | ConsumptionClose处理证据 | `src/clinicstock/consumption_review/contracts.py` `src/clinicstock/consumption_review/algorithm.py` `src/clinicstock/consumption_review/service.py` `src/clinicstock/consumption_review/holdout_comparison.py` | `tests/test_consumption_review.py` `tests/test_holdout_comparison.py` |
+| M7 | 库间调拨 | TransferPosition处理证据 | `src/clinicstock/transfer_rebalance/contracts.py` `src/clinicstock/transfer_rebalance/algorithm.py` `src/clinicstock/transfer_rebalance/service.py` `src/clinicstock/transfer_rebalance/transfer_balance.py` | `tests/test_transfer_rebalance.py` |
 
 ## 边界登记
 
@@ -25,3 +26,7 @@
 | TRAP-43 | 没有已核完整窗口时覆盖率留空 | `src/clinicstock/reorder_bands/algorithm.py` | `tests/test_reorder_bands.py::test_group_without_enough_closed_windows_leaves_buffer_unknown` |
 | TRAP-53 | 另一个诊室的预测批次不会改变原诊室预测 | `src/clinicstock/demand_smoothing/algorithm.py` | `tests/test_demand_smoothing.py::test_different_store_does_not_change_forecast` |
 | TRAP-54 | 模型平滑系数变化时拟合标识改变 | `src/clinicstock/demand_smoothing/algorithm.py` | `tests/test_demand_smoothing.py::test_different_smoothing_parameter_invalidates_fingerprint` |
+| TRAP-57 | 两库争同一批余货时先缺货的库让位于无及时补给的关键耗材 | `src/clinicstock/transfer_rebalance/algorithm.py` | `tests/test_transfer_rebalance.py::test_critical_unpurchasable_store_wins_surplus_over_earlier_stockout` |
+| TRAP-58 | 调拨在途超过缺货日的部分不抵到货前的采购缺口 | `src/clinicstock/transfer_rebalance/algorithm.py` | `tests/test_transfer_rebalance.py::test_transfer_arriving_after_stockout_cannot_offset_pre_arrival_purchase_gap` |
+| TRAP-59 | 同一批余货不重复分配，调出调入逐品项对账 | `src/clinicstock/transfer_rebalance/transfer_balance.py` | `tests/test_transfer_rebalance.py::test_one_surplus_batch_is_never_allocated_twice_and_ledgers_reconcile` |
+| TRAP-60 | 晚到盘点压缩余货时重算撤回超出调拨并补回采购缺口 | `src/clinicstock/transfer_rebalance/algorithm.py` | `tests/test_transfer_rebalance.py::test_late_recount_shrinks_surplus_and_recompute_restores_purchase_gap` |
